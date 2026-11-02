@@ -36,11 +36,12 @@ public class PlayerControll : MonoBehaviour
         transform.position = lanePoints[lane].position; // 瞬時にレーンの位置に移動
     }
 
-    /*void OnTriggerEnter(Collider other)
+    void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Train"))
         {
-            GameManager.GameOver();
+            Debug.Log("Game Over");
+            //GameManager.GameOver();
         }
-    }*/
+    }
 }
