@@ -1,0 +1,35 @@
+using UnityEngine;
+
+public class GameManager : MonoBehaviour
+{
+    public static float Speed;        // 今の流れる速さ（m/秒）
+    public static float Distance;     // 進んだ距離（スコア）
+    public static bool IsGameOver;
+
+    [SerializeField] float startSpeed = 10f;   // 最初の速さ
+    [SerializeField] float acceleration = 0.2f; // 1秒ごとに増える速さ
+    [SerializeField] float maxSpeed = 40f;     // 速さの上限
+
+    void Start()
+    {
+        Speed = startSpeed;
+        Distance = 0f;
+        IsGameOver = false;
+        Time.timeScale = 1f;   // リスタート時に止まったままにならないように
+    }
+
+    void Update()
+    {
+        //if (IsGameOver) return;
+
+        Speed = Mathf.Min(Speed + acceleration * Time.deltaTime, maxSpeed);
+        Distance += Speed * Time.deltaTime;
+    }
+
+    public static void GameOver()
+    {
+        IsGameOver = true;
+        Time.timeScale = 0f;
+        Debug.Log("Game Over  距離: " + (int)Distance + "m");
+    }
+}

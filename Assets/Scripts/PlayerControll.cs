@@ -3,8 +3,6 @@ using UnityEngine.InputSystem;
 
 public class PlayerControll : MonoBehaviour
 {
-    [SerializeField] float moveSpeed = 15f;
-
     [SerializeField] InputActionReference tapAction;
     [SerializeField] InputActionReference pointAction;
 
@@ -41,7 +39,7 @@ public class PlayerControll : MonoBehaviour
         if (other.CompareTag("Train"))
         {
             Debug.Log("Game Over");
-            //GameManager.GameOver();
+            GameManager.GameOver();
         }
     }
 }
