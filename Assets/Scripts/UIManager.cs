@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using Cysharp.Threading.Tasks;
 /// <summary>
 /// ゲーム内のタイトル画面、プレイ中のHUD、リザルト画面の表示を管理するスクリプト。
 /// 各画面の表示状態を切り替え、ハイスコアや距離などの情報をテキストに表示する。
@@ -17,6 +18,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] TMP_Text resultHighScoreText;  // ハイスコア表示
     [SerializeField] TMP_Text resultDistanceText; // リザルト画面の距離表示
     [SerializeField] Button retryButton;      // リトライボタン
+    [SerializeField] RankingManager rankingManager;
+    [SerializeField] RankingView rankingView;
 
     public Button RetryButton => retryButton;
     public Button StartButton => startButton;
@@ -60,7 +63,22 @@ public class UIManager : MonoBehaviour
         hudPanel.SetActive(false);
         resultPanel.SetActive(true);
         resultDistanceText.text = (int)distance + "m";
-        resultHighScoreText.text = "Best" + (int)highScore + "m";
+        resultHighScoreText.text = "Best " + (int)highScore + "m";
+        ShowRankingAsync(distance).Forget();
+    }
+
+    async UniTask ShowRankingAsync(float distance)
+    {
+        try
+        {
+            await rankingManager.SubmitScore(distance);
+            await rankingView.Show();
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning(e);
+        }
+    
     }
 
     void Update()
