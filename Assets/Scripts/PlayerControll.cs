@@ -1,6 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// プレイヤーの入力を受け取り、タップした方向に応じて移動するレーンを切り替えるスクリプト。
+/// ゲームプレイ中のみ入力を受け付け、左端・中央・右端の3レーン内でプレイヤーを移動させる。
+/// </summary>
 public class PlayerControll : MonoBehaviour
 {
     [SerializeField] InputActionReference tapAction;
@@ -10,16 +14,54 @@ public class PlayerControll : MonoBehaviour
     [SerializeField] Transform[] lanePoints;
 
     int lane = 1; //現在のレーン位置（0:左, 1:中央, 2:右）
+    bool isReady;
 
     void OnEnable()
     {
+        isReady = ValidateReferences();
+        if (!isReady) return;
+
         tapAction.action.Enable();
         pointAction.action.Enable();
     }
 
+    bool ValidateReferences()
+    {
+        if (tapAction == null || tapAction.action == null)
+        {
+            Debug.LogError("PlayerControll: tapActionが設定されていません。", this);
+            return false;
+        }
+
+        if (pointAction == null || pointAction.action == null)
+        {
+            Debug.LogError("PlayerControll: pointActionが設定されていません。", this);
+            return false;
+        }
+
+        if (lanePoints == null || lanePoints.Length == 0)
+        {
+            Debug.LogError("PlayerControll: lanePointsが設定されていません。", this);
+            return false;
+        }
+
+        for (int i = 0; i < lanePoints.Length; i++)
+        {
+            if (lanePoints[i] == null)
+            {
+                Debug.LogError($"PlayerControll: lanePoints[{i}]が設定されていません。", this);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     void Update()
     {
-        //if (GameManager.IsGameOver) return;
+        if (!isReady) return;
+        if (GameManager.IsGameOver) return;
+        if (!GameManager.IsPlaying) return;
 
         if (tapAction.action.WasPressedThisFrame())
         {

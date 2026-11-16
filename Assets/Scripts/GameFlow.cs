@@ -4,7 +4,10 @@ using System.Threading;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// UniTaskを用いたゲームフローの管理を行うクラス
+/// UniTaskを使用してゲーム全体の進行を管理するスクリプト。
+/// タイトル画面の表示、スタート入力の待機、ゲーム中のHUD表示、
+/// ゲームオーバー後のハイスコア保存とリザルト表示を順番に行う。
+/// リトライ入力を受け取ると、現在のシーンを再読み込みしてゲームを再開する。
 /// </summary>
 /// 
 public class GameFlow : MonoBehaviour
@@ -14,6 +17,31 @@ public class GameFlow : MonoBehaviour
     async UniTaskVoid Start()
     {
         CancellationToken token = destroyCancellationToken;
+
+        if (ui == null)
+        {
+            Debug.LogError("GameFlow: UIManagerが設定されていません。", this);
+            return;
+        }
+
+        if (ui.StartButton == null)
+        {
+            Debug.LogError("GameFlow: StartButtonがUIManagerに設定されていません。", ui);
+            return;
+        }
+    
+        if (ui.RetryButton == null)
+        {
+            Debug.LogError("GameFlow: RetryButtonがUIManagerに設定されていません。", ui);
+            return;
+        }
+
+        ui.ShowTitle(PlayerPrefs.GetFloat("HighScore", 0f));
+        await
+        ui.StartButton.OnClickAsync(token);
+        await UniTask.Yield(token);
+
+        GameManager.IsPlaying = true;
 
         ui.ShowHUD();
         await UniTask.WaitUntil(() => GameManager.IsGameOver, cancellationToken: token);

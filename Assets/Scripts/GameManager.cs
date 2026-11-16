@@ -1,5 +1,9 @@
 using UnityEngine;
 
+/// <summary>
+/// ゲーム中の速度や進行距離、プレイ状態を管理するスクリプト。
+/// プレイ中は時間の経過に合わせて速度と距離を更新し、ゲームオーバー時にゲームを停止する。
+/// </summary>
 public class GameManager : MonoBehaviour
 {
     public static float Speed;        // 今の流れる速さ（m/秒）
@@ -23,6 +27,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
        if (IsGameOver) return;
+       if (!IsPlaying) return;
 
         Speed = Mathf.Min(Speed + acceleration * Time.deltaTime, maxSpeed);
         Distance += Speed * Time.deltaTime;
