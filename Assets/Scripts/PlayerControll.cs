@@ -9,6 +9,7 @@ public class PlayerControll : MonoBehaviour
 {
     [SerializeField] InputActionReference tapAction;
     [SerializeField] InputActionReference pointAction;
+    //[SerializeField] float moveSpeed = 5f;
 
     //左・真ん中・右の順に3レーン
     [SerializeField] Transform[] lanePoints;

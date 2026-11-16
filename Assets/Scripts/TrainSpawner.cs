@@ -10,10 +10,10 @@ public class TrainSpawner : MonoBehaviour
 
     void LateUpdate()
     {
-        if (last.position.z < 48f)
+        if (last.position.z < 72f)
         {
             GameObject next = patterns[Random.Range(0, patterns.Length)];
-            last = Instantiate(next, last.position + new Vector3(0, 0, 12f), Quaternion.identity).transform;
+            last = Instantiate(next, last.position + new Vector3(0, 0, 18f), Quaternion.identity).transform;
         }
     }
 }
