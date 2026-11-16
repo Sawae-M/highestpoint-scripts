@@ -12,11 +12,12 @@ public class RankingManager : MonoBehaviour
     [SerializeField] TMP_InputField nameInput;
 
     const string BoardId = "distance";
+    const string DefaultName = "Player";
 
     public async UniTask SetName()
     {
         string name = nameInput.text.Trim();
-        if (string.IsNullOrEmpty(name)) name = "Player";
+        if (string.IsNullOrEmpty(name)) name = DefaultName;
         name = name.Replace(" ", ""); // 空白は使えない
 
         PlayerPrefs.SetString("PlayerName", name);
@@ -27,6 +28,11 @@ public class RankingManager : MonoBehaviour
         await UnityServices.InitializeAsync();
         if (!AuthenticationService.Instance.IsSignedIn)
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
+        // 名前がまだなければ、決めた名前を付ける
+        string saved = PlayerPrefs.GetString("PlayerName", "");
+        string name = string.IsNullOrEmpty(saved) ? DefaultName : saved;
+        await AuthenticationService.Instance.UpdatePlayerNameAsync(name);
     }
 
     public async UniTask SubmitScore(float distance)
