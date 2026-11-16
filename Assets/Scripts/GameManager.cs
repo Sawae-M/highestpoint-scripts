@@ -5,6 +5,7 @@ public class GameManager : MonoBehaviour
     public static float Speed;        // 今の流れる速さ（m/秒）
     public static float Distance;     // 進んだ距離（スコア）
     public static bool IsGameOver;
+    public static bool IsPlaying;
 
     [SerializeField] float startSpeed = 10f;   // 最初の速さ
     [SerializeField] float acceleration = 0.2f; // 1秒ごとに増える速さ
@@ -12,6 +13,7 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        IsPlaying = false;
         Speed = startSpeed;
         Distance = 0f;
         IsGameOver = false;
@@ -20,7 +22,7 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        //if (IsGameOver) return;
+       if (IsGameOver) return;
 
         Speed = Mathf.Min(Speed + acceleration * Time.deltaTime, maxSpeed);
         Distance += Speed * Time.deltaTime;
