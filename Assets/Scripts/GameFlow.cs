@@ -51,7 +51,7 @@ public class GameFlow : MonoBehaviour
         PlayerPrefs.SetFloat("HighScore", highScore);
         PlayerPrefs.Save();
 
-        await UniTask.Delay(500, ignoreTimeScale: true, cancellationToken: token);
+        await UniTask.Delay(1500, ignoreTimeScale: true, cancellationToken: token);
         ui.ShowResult(distance, highScore);
 
         await ui.RetryButton.OnClickAsync(token);

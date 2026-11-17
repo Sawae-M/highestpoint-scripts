@@ -36,7 +36,7 @@ public class GameManager : MonoBehaviour
     public static void GameOver()
     {
         IsGameOver = true;
-        Time.timeScale = 0f;
+        IsPlaying = false;
         Debug.Log("Game Over  距離: " + (int)Distance + "m");
     }
 }

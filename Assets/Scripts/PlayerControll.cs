@@ -14,6 +14,11 @@ public class PlayerControll : MonoBehaviour
     //左・真ん中・右の順に3レーン
     [SerializeField] Transform[] lanePoints;
 
+    [Header("ゲームオーバー演出")]
+    [SerializeField] float blastRadius = 6f;    // どのくらいの範囲の電車を飛ばすか
+    [SerializeField] float blastForce = 12f;    // 飛ばす強さ
+    [SerializeField] float blastUp = 1.5f;      // 上向きにどれだけ浮かせるか
+
     int lane = 1; //現在のレーン位置（0:左, 1:中央, 2:右）
     bool isReady;
 
@@ -79,10 +84,29 @@ public class PlayerControll : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Train"))
+        if (GameManager.IsGameOver) return;     // 2回目以降は無視（飛んできた電車にまた当たるため）
+        if (!other.CompareTag("Train")) return;
+
+        Debug.Log("Game Over");
+        GameManager.GameOver();
+        Blast();
+    }
+
+    void Blast()
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, blastRadius);
+
+        foreach (Collider hit in hits)
         {
-            Debug.Log("Game Over");
-            GameManager.GameOver();
+            if (!hit.CompareTag("Train")) continue;
+
+            Rigidbody rb = hit.attachedRigidbody;
+            if (rb == null) continue;
+
+            rb.isKinematic = false;     // 物理で動くようにする
+            rb.useGravity = true;       // 落ちてくるようにする
+            rb.AddExplosionForce(blastForce, transform.position, blastRadius, blastUp, ForceMode.Impulse);
+            rb.AddTorque(Random.insideUnitSphere * blastForce, ForceMode.Impulse);   // くるくる回す
         }
     }
 }
