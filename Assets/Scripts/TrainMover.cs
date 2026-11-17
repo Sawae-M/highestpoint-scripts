@@ -1,14 +1,14 @@
 using UnityEngine;
-/// <summary>
-/// レーンの移動
-/// Root0〜Root6 のプレハブの親に付ける
-/// </summary>
+
 public class TrainMover : MonoBehaviour
+
 {
+    [SerializeField] float destroyZ = -25f;   // ここより手前に来たら消す
+
     void Update()
     {
         if (!GameManager.IsPlaying) return;
         transform.position += Vector3.back * GameManager.Speed * Time.deltaTime;
-        if (transform.position.z < -25f) Destroy(gameObject);
+        if (transform.position.z < destroyZ) Destroy(gameObject);
     }
 }
