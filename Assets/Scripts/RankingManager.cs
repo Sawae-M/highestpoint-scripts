@@ -23,6 +23,9 @@ public class RankingManager : MonoBehaviour
         PlayerPrefs.SetString("PlayerName", name);
         await AuthenticationService.Instance.UpdatePlayerNameAsync(name);
     }
+
+    public void OnClickSetName() => SetName().Forget();
+
     async void Start()
     {
         await UnityServices.InitializeAsync();
@@ -39,6 +42,7 @@ public class RankingManager : MonoBehaviour
     {
         await LeaderboardsService.Instance.AddPlayerScoreAsync(BoardId, distance);
     }
+
     public async UniTask<List<LeaderboardEntry>> GetTop10()
     {
         var res = await LeaderboardsService.Instance.GetScoresAsync(BoardId, new GetScoresOptions { Limit = 10 });
