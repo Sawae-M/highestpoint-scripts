@@ -41,7 +41,7 @@ public class GameFlow : MonoBehaviour
         ui.ShowTitle(PlayerPrefs.GetFloat("HighScore", 0f));
         await
         ui.StartButton.OnClickAsync(token);
-        if (buttonSound) AudioSource.PlayClipAtPoint(buttonSound, Camera.main.transform.position);
+        if (buttonSound) audioSource.PlayOneShot(buttonSound);
         await UniTask.Yield(token);
 
         GameManager.IsPlaying = true;
