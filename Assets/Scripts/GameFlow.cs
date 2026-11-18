@@ -13,6 +13,7 @@ using UnityEngine.SceneManagement;
 public class GameFlow : MonoBehaviour
 {
     [SerializeField] UIManager ui;
+    [SerializeField] AudioSource audioSource;
     [SerializeField] AudioClip buttonSound;
 
     async UniTaskVoid Start()
@@ -59,7 +60,7 @@ public class GameFlow : MonoBehaviour
 
         if (buttonSound)
         {
-            AudioSource.PlayClipAtPoint(buttonSound, Camera.main.transform.position);// SEの長さだけ待つ
+            audioSource.PlayOneShot(buttonSound); // SEの長さだけ待つ
             await UniTask.Delay((int)(buttonSound.length * 1000), ignoreTimeScale: true, cancellationToken: token);
         }
 
