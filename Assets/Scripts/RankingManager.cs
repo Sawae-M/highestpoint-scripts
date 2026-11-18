@@ -54,5 +54,5 @@ public class RankingManager : MonoBehaviour
     {
         var res = await LeaderboardsService.Instance.GetScoresAsync(BoardId, new GetScoresOptions { Limit = 10 });
         return res.Results;
-    }   
+    }
 }

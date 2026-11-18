@@ -26,8 +26,8 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-       if (IsGameOver) return;
-       if (!IsPlaying) return;
+        if (IsGameOver) return;
+        if (!IsPlaying) return;
 
         Speed = Mathf.Min(Speed + acceleration * Time.deltaTime, maxSpeed);
         Distance += Speed * Time.deltaTime;

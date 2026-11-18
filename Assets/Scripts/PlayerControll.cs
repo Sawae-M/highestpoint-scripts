@@ -19,6 +19,11 @@ public class PlayerControll : MonoBehaviour
     [SerializeField] float blastForce = 12f;    // 飛ばす強さ
     [SerializeField] float blastUp = 1.5f;      // 上向きにどれだけ浮かせるか
 
+    [SerializeField] AudioSource audioSource;   // PlayerのAudioSourceをドラッグ
+    [SerializeField] AudioClip moveSound; //レーン移動時の効果音
+    [SerializeField] AudioClip bombSound; //ゲームオーバー爆発時の効果音
+
+
     int lane = 1; //現在のレーン位置（0:左, 1:中央, 2:右）
     bool isReady;
 
@@ -83,8 +88,13 @@ public class PlayerControll : MonoBehaviour
 
     void MoveLane(int dir)
     {
-        lane = Mathf.Clamp(lane + dir, 0, lanePoints.Length - 1);
+        int newLane = Mathf.Clamp(lane + dir, 0, lanePoints.Length - 1);
+        if (newLane == lane) return;   // 端で動けないときは音も鳴らさない
+
+        lane = newLane;
         transform.position = lanePoints[lane].position; // 瞬時にレーンの位置に移動
+
+        if (moveSound) audioSource.PlayOneShot(moveSound); //移動音を再生
     }
 
     void OnTriggerEnter(Collider other)
@@ -100,6 +110,7 @@ public class PlayerControll : MonoBehaviour
     void Blast()
     {
         Collider[] hits = Physics.OverlapSphere(transform.position, blastRadius);
+        if (bombSound) audioSource.PlayOneShot(bombSound); // 爆発音を再生
 
         foreach (Collider hit in hits)
         {

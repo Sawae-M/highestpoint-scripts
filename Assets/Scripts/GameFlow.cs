@@ -13,6 +13,7 @@ using UnityEngine.SceneManagement;
 public class GameFlow : MonoBehaviour
 {
     [SerializeField] UIManager ui;
+    [SerializeField] AudioClip buttonSound;
 
     async UniTaskVoid Start()
     {
@@ -29,7 +30,7 @@ public class GameFlow : MonoBehaviour
             Debug.LogError("GameFlow: StartButtonがUIManagerに設定されていません。", ui);
             return;
         }
-    
+
         if (ui.RetryButton == null)
         {
             Debug.LogError("GameFlow: RetryButtonがUIManagerに設定されていません。", ui);
@@ -39,6 +40,7 @@ public class GameFlow : MonoBehaviour
         ui.ShowTitle(PlayerPrefs.GetFloat("HighScore", 0f));
         await
         ui.StartButton.OnClickAsync(token);
+        if (buttonSound) AudioSource.PlayClipAtPoint(buttonSound, Camera.main.transform.position);
         await UniTask.Yield(token);
 
         GameManager.IsPlaying = true;
@@ -53,8 +55,13 @@ public class GameFlow : MonoBehaviour
 
         await UniTask.Delay(1500, ignoreTimeScale: true, cancellationToken: token);
         ui.ShowResult(distance, highScore);
-
         await ui.RetryButton.OnClickAsync(token);
+
+        if (buttonSound)
+        {
+            AudioSource.PlayClipAtPoint(buttonSound, Camera.main.transform.position);// SEの長さだけ待つ
+            await UniTask.Delay((int)(buttonSound.length * 1000), ignoreTimeScale: true, cancellationToken: token);
+        }
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
