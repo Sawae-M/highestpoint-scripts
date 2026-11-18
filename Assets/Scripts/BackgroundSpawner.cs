@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public class BackgroundSpawner : MonoBehaviour
 {
-    [SerializeField] GameObject[] backgrounds;   // BG1, BG2, BG3 ...
+    [SerializeField] GameObject[] backgrounds;
     [SerializeField] Transform last;             // いちばん奥の背景
     [SerializeField] float length = 18f;         // 背景1個の長さ
     [SerializeField] float spawnZ = 72f;         // last がここより手前に来たら次を出す
