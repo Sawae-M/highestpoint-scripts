@@ -71,7 +71,12 @@ public class PlayerControll : MonoBehaviour
 
         if (tapAction.action.WasPressedThisFrame())
         {
-            Vector2 pos = pointAction.action.ReadValue<Vector2>();
+            Vector2 pos;
+            if (tapAction.action.activeControl?.device is Pointer pointer)
+                pos = pointer.position.ReadValue();
+            else
+                pos = pointAction.action.ReadValue<Vector2>();
+
             MoveLane(pos.x < Screen.width / 2f ? -1 : 1);
         }
     }
