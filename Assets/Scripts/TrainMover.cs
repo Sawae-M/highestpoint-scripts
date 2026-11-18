@@ -8,7 +8,7 @@ public class TrainMover : MonoBehaviour
     void Update()
     {
         if (!GameManager.IsPlaying) return;
-        transform.position += Vector3.back * GameManager.Speed * Time.deltaTime;
+        transform.position += Vector3.back * GameManager.Speed * GameManager.Delta;
         if (transform.position.z < destroyZ) Destroy(gameObject);
     }
 }
