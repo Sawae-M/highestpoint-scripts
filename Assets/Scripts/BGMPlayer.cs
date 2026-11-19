@@ -10,12 +10,13 @@ public class BGMPlayer : MonoBehaviour
 
     void Awake()
     {
+        // すでにBGMPlayerが存在する場合は自分を消す
         if (instance != null)
         {
             Destroy(gameObject);
             return;
         }
-        instance = this;
+        instance = this; // 自分をinstanceにする(入れる)
         DontDestroyOnLoad(gameObject);
     }
 }

@@ -14,16 +14,20 @@ public class UIManager : MonoBehaviour
     [SerializeField] Button startButton; // スタートボタン
     [SerializeField] GameObject hudPanel; // プレイ中のUI
     [SerializeField] GameObject resultPanel; // リザルト画面のUI
-    [SerializeField] TMP_Text distanceText;   // プレイ中の距離表示
-    [SerializeField] TMP_Text resultHighScoreText;  // ハイスコア表示
+    [SerializeField] TMP_Text distanceText; // プレイ中の距離表示
+    [SerializeField] TMP_Text resultHighScoreText; // ハイスコア表示
     [SerializeField] TMP_Text resultDistanceText; // リザルト画面の距離表示
-    [SerializeField] Button retryButton;      // リトライボタン
-    [SerializeField] RankingManager rankingManager;
-    [SerializeField] RankingView rankingView;
+    [SerializeField] Button retryButton; // リトライボタン
+    [SerializeField] RankingManager rankingManager; // ランキング管理スクリプト
+    [SerializeField] RankingView rankingView; // ランキング表示スクリプト
 
-    public Button RetryButton => retryButton;
-    public Button StartButton => startButton;
+    public Button RetryButton => retryButton; // リトライボタンへのアクセスを提供するプロパティ
+    public Button StartButton => startButton; // スタートボタンへのアクセスを提供するプロパティ
 
+    /// <summary>
+    /// タイトル画面だけを表示し、ハイスコアを書く
+    /// </summary>
+    /// <param name="highScore"></param>
     public void ShowTitle(float highScore)
     {
         if (titlePanel == null || hudPanel == null || resultPanel == null || titleHighScoreText == null)
@@ -38,6 +42,9 @@ public class UIManager : MonoBehaviour
         titleHighScoreText.text = "Best " + (int)highScore + "m";
     }
 
+    /// <summary>
+    /// プレイ中の画面（HUD：距離・爆弾ボタン）だけを表示する
+    /// </summary>
     public void ShowHUD()
     {
         if (hudPanel == null || resultPanel == null || titlePanel == null)
@@ -50,7 +57,12 @@ public class UIManager : MonoBehaviour
         resultPanel.SetActive(false);
         titlePanel.SetActive(false);
     }
-
+    
+    /// <summary>
+    /// リザルト画面を表示する
+    /// </summary>
+    /// <param name="distance"></param>
+    /// <param name="highScore"></param>
     public void ShowResult(float distance, float highScore)
     {
         if (titlePanel == null || hudPanel == null || resultPanel == null || resultDistanceText == null || resultHighScoreText == null)
@@ -64,23 +76,34 @@ public class UIManager : MonoBehaviour
         resultPanel.SetActive(true);
         resultDistanceText.text = (int)distance + "m";
         resultHighScoreText.text = "Best " + (int)highScore + "m";
+        // スコア送信とランキング表示は通信で時間がかかるので、待たずに裏で進める（Forget）
         ShowRankingAsync(distance).Forget();
     }
 
+    /// <summary>
+    /// 今回のスコアを世界ランキングに送って、そのあと上位を表示する
+    /// 失敗してもゲームは止めない
+    /// </summary>
+    /// <param name="distance"></param>
+    /// <returns></returns>
     async UniTask ShowRankingAsync(float distance)
     {
         try
         {
+            //// 今回の距離を送信 → 送り終わってから上位10人を表示（自分のスコアも反映される）
             await rankingManager.SubmitScore(distance);
             await rankingView.Show();
         }
+        // 失敗したら警告を出すだけにして、ゲームは止めない
         catch (System.Exception e)
         {
             Debug.LogWarning(e);
         }
-    
     }
 
+    /// <summary>
+    /// プレイ中の距離表示を、毎フレーム今の距離に書きかえる
+    /// </summary>
     void Update()
     {
         if (distanceText != null)

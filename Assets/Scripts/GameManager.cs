@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     public static float Distance;     // 進んだ距離（スコア）
     public static bool IsGameOver;
     public static bool IsPlaying;
+    // フレーム時間をならした値（smoothDeltaTime）を1か所で計算し、全部の移動で共有する
     public static float Delta;
 
     [SerializeField] float startSpeed = 10f;   // 最初の速さ
@@ -22,17 +23,20 @@ public class GameManager : MonoBehaviour
         Speed = startSpeed;
         Distance = 0f;
         IsGameOver = false;
-        Time.timeScale = 1f;   // リスタート時に止まったままにならないように
+        Time.timeScale = 1f; // ゲーム内の時間の流れる速さ。元に戻す
     }
 
     void Update()
     {
+        // smoothDeltaTime：フレーム時間のバラつきをならした値
         Delta = Time.smoothDeltaTime;
 
         if (IsGameOver) return;
         if (!IsPlaying) return;
 
+        // Speed + acceleration * Delta,かmaxSpeedの小さい方をSpeedにする
         Speed = Mathf.Min(Speed + acceleration * Delta, maxSpeed);
+        // 速さ×時間＝このフレームで進んだ距離。毎フレーム足して合計距離（スコア）にする
         Distance += Speed * Delta;
     }
 

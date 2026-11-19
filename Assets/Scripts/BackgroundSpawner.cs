@@ -14,8 +14,8 @@ public class BackgroundSpawner : MonoBehaviour
     {
         if (last.position.z < spawnZ)
         {
-            GameObject next = backgrounds[Random.Range(0, backgrounds.Length)];
-            last = Instantiate(next, last.position + new Vector3(0, 0, length), Quaternion.identity).transform;
+            GameObject next = backgrounds[Random.Range(0, backgrounds.Length)]; // ランダムに背景を選ぶ
+            last = Instantiate(next, last.position + new Vector3(0, 0, length), Quaternion.identity).transform; // 生成した背景を last にする
         }
     }
 }
