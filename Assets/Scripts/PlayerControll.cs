@@ -19,6 +19,12 @@ public class PlayerControll : MonoBehaviour
     [SerializeField] float blastForce = 12f;    // 飛ばす強さ
     [SerializeField] float blastUp = 1.5f;      // 上向きにどれだけ浮かせるか
 
+    [Header("爆弾演出")]
+    [SerializeField] float ItemblastRadius = 6f;    // どのくらいの範囲の電車を飛ばすか
+    [SerializeField] float ItemblastForce = 12f;    // 飛ばす強さ
+    [SerializeField] float ItemblastUp = 1.5f;      // 上向きにどれだけ浮かせるか
+
+    [Header("サウンド")]
     [SerializeField] AudioSource audioSource;   // PlayerのAudioSourceをドラッグ
     [SerializeField] AudioClip moveSound; //レーン移動時の効果音
     [SerializeField] AudioClip bombSound; //ゲームオーバー爆発時の効果音
@@ -84,6 +90,14 @@ public class PlayerControll : MonoBehaviour
 
             MoveLane(pos.x < Screen.width / 2f ? -1 : 1);
         }
+
+        // キーボード（PC）：←→ または A/D
+        var kb = Keyboard.current;
+        if (kb != null)
+        {
+            if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) MoveLane(-1);
+            if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) MoveLane(1);
+        }
     }
 
     void MoveLane(int dir)
@@ -99,12 +113,22 @@ public class PlayerControll : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (GameManager.IsGameOver) return;     // 2回目以降は無視（飛んできた電車にまた当たるため）
-        if (!other.CompareTag("Train")) return;
+        if (GameManager.IsGameOver) return;
 
-        Debug.Log("Game Over");
-        GameManager.GameOver();
-        Blast();
+        if (other.CompareTag("Bomb"))
+        {
+            Debug.Log("爆弾取得");
+            Bomb(); 
+            Destroy(other.gameObject);
+            return;
+        }
+
+        if (other.CompareTag("Train"))
+        {
+            Debug.Log("Game Over");
+            GameManager.GameOver();
+            Blast();
+        }
     }
 
     void Blast()
@@ -123,6 +147,22 @@ public class PlayerControll : MonoBehaviour
             rb.useGravity = true;       // 落ちてくるようにする
             rb.AddExplosionForce(blastForce, transform.position, blastRadius, blastUp, ForceMode.Impulse);
             rb.AddTorque(Random.insideUnitSphere * blastForce, ForceMode.Impulse);   // くるくる回す
+        }
+    }
+    void Bomb()
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, ItemblastRadius); // プレイヤー周辺の爆発範囲内のコライダーを取得
+        if (bombSound) audioSource.PlayOneShot(bombSound); // 爆発音を再生
+
+        foreach (Collider hit in hits)
+        {
+            Rigidbody rb = hit.attachedRigidbody;
+            if (rb == null) continue;
+
+            rb.isKinematic = false;     // 物理で動くようにする
+            rb.useGravity = true;       // 落ちてくるようにする
+            rb.AddExplosionForce(ItemblastForce, transform.position, ItemblastRadius, ItemblastUp, ForceMode.Impulse);
+            rb.AddTorque(Random.insideUnitSphere * ItemblastForce, ForceMode.Impulse);   // くるくる回す
         }
     }
 }
