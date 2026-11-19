@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// プレイヤーの入力を受け取り、タップした方向に応じて移動するレーンを切り替えるスクリプト。
@@ -13,6 +15,9 @@ public class PlayerControll : MonoBehaviour
 
     //左・真ん中・右の順に3レーン
     [SerializeField] Transform[] lanePoints;
+
+    [SerializeField] Button bombButton;   // HUD の爆弾ボタン
+    bool hasBomb = true;
 
     [Header("ゲームオーバー演出")]
     [SerializeField] float blastRadius = 6f;    // どのくらいの範囲の電車を飛ばすか
@@ -40,6 +45,11 @@ public class PlayerControll : MonoBehaviour
 
         tapAction.action.Enable();
         pointAction.action.Enable();
+    }
+
+    void Start()
+    {
+        bombButton.onClick.AddListener(UseBomb);   // ボタンを押したら UseBomb
     }
 
     bool ValidateReferences()
@@ -82,6 +92,8 @@ public class PlayerControll : MonoBehaviour
 
         if (tapAction.action.WasPressedThisFrame())
         {
+            if (EventSystem.current.IsPointerOverGameObject()) return;
+
             Vector2 pos;
             if (tapAction.action.activeControl?.device is Pointer pointer)
                 pos = pointer.position.ReadValue();
@@ -97,6 +109,7 @@ public class PlayerControll : MonoBehaviour
         {
             if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) MoveLane(-1);
             if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) MoveLane(1);
+            if (kb.spaceKey.wasPressedThisFrame) UseBomb();
         }
     }
 
@@ -118,7 +131,7 @@ public class PlayerControll : MonoBehaviour
         if (other.CompareTag("Bomb"))
         {
             Debug.Log("爆弾取得");
-            Bomb(); 
+            Bomb();
             Destroy(other.gameObject);
             return;
         }
@@ -129,6 +142,16 @@ public class PlayerControll : MonoBehaviour
             GameManager.GameOver();
             Blast();
         }
+    }
+
+    void UseBomb()
+    {
+        if (!hasBomb) return;
+        if (GameManager.IsGameOver || !GameManager.IsPlaying) return;
+
+        hasBomb = false;
+        bombButton.interactable = false;   // 使ったらボタンを押せなくする（灰色になる）
+        Bomb();
     }
 
     void Blast()
@@ -156,8 +179,12 @@ public class PlayerControll : MonoBehaviour
 
         foreach (Collider hit in hits)
         {
+            if (!hit.CompareTag("Train")) continue;
+
             Rigidbody rb = hit.attachedRigidbody;
             if (rb == null) continue;
+
+            hit.tag = "Untagged"; //タグを外してGameOverの判定を無くす
 
             rb.isKinematic = false;     // 物理で動くようにする
             rb.useGravity = true;       // 落ちてくるようにする

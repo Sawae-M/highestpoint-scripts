@@ -2,6 +2,9 @@ using UnityEngine;
 using Cysharp.Threading.Tasks;
 using System.Threading;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
 
 /// <summary>
 /// UniTaskを使用してゲーム全体の進行を管理するスクリプト。
@@ -39,8 +42,7 @@ public class GameFlow : MonoBehaviour
         }
 
         ui.ShowTitle(PlayerPrefs.GetFloat("HighScore", 0f));
-        await
-        ui.StartButton.OnClickAsync(token);
+        await WaitButtonOrSpace(ui.StartButton, token);
         if (buttonSound) audioSource.PlayOneShot(buttonSound);
         await UniTask.Yield(token);
 
@@ -56,7 +58,7 @@ public class GameFlow : MonoBehaviour
 
         await UniTask.Delay(1500, ignoreTimeScale: true, cancellationToken: token);
         ui.ShowResult(distance, highScore);
-        await ui.RetryButton.OnClickAsync(token);
+        await WaitButtonOrSpace(ui.RetryButton, token);
 
         if (buttonSound)
         {
@@ -65,5 +67,21 @@ public class GameFlow : MonoBehaviour
         }
 
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    /// <summary>
+    /// PC対応
+    /// ボタンが押されるか、スペースキーが押されるまで待つ
+    /// </summary>
+    async UniTask WaitButtonOrSpace(Button button, CancellationToken token)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
+
+        await UniTask.WhenAny(
+            button.OnClickAsync(cts.Token),
+            UniTask.WaitUntil(() => Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame,
+                              cancellationToken: cts.Token));
+
+        cts.Cancel();   // 待っていたもう片方をやめる
     }
 }
