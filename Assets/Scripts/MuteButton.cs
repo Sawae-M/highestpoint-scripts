@@ -8,7 +8,9 @@ using TMPro;
 public class MuteButton : MonoBehaviour
 {
     [SerializeField] Button button;
-    [SerializeField] TMP_Text label;
+    [SerializeField] Image icon;          // ボタンの Image
+    [SerializeField] Sprite soundOnSprite;  // icon_sound
+    [SerializeField] Sprite soundOffSprite; // icon_mute
 
     bool isMuted;
 
@@ -20,9 +22,9 @@ public class MuteButton : MonoBehaviour
             return;
         }
 
-        if (label == null)
+        if (icon == null)
         {
-            Debug.LogError("MuteButton: labelが設定されていません。", this);
+            Debug.LogError("MuteButton: iconが設定されていません。", this);
             return;
         }
 
@@ -41,13 +43,13 @@ public class MuteButton : MonoBehaviour
 
     void Apply()
     {
-        if (label == null)
+        if (icon == null)
         {
-            Debug.LogError("MuteButton: labelが設定されていません。", this);
+            Debug.LogError("MuteButton: iconが設定されていません。", this);
             return;
         }
 
         AudioListener.volume = isMuted ? 0f : 1f;
-        label.text = isMuted ? "×" : "♪";
+        icon.sprite = isMuted ? soundOffSprite : soundOnSprite;   // 画像を切り替える
     }
 }
